@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Card Deal Finder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    input {
+      padding: 12px;
+      width: 70%;
+      max-width: 400px;
+      border-radius: 8px;
+      border: none;
+      margin-bottom: 10px;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #22c55e;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .card {
+      background: #1e293b;
+      margin: 15px auto;
+      padding: 15px;
+      border-radius: 10px;
+      max-width: 500px;
+      text-align: left;
+    }
+
+    .deal {
+      color: #22c55e;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🔥 Card Deal Finder</h1>
+
+<input id="q" placeholder="Search (e.g. Mahomes rookie PSA 10)">
+<br>
+<button onclick="search()">Search</button>
+
+<div id="results"></div>
+
+<script>
+async function search() {
+  const q = document.getElementById("q").value;
+
+  document.getElementById("results").innerHTML = "Loading...";
+
+  try {
+    const res = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent("https://card-deal-api.vercel.app/api/search?q=" + q));
+    const data = await res.json();
+
+    document.getElementById("results").innerHTML =
+      data.map(c => `
+        <div class="card">
+          <h3>${c.title}</h3>
+          <p>💲 Price: $${c.price}</p>
+          <p>📊 Value: $${c.market}</p>
+          <p class="deal">🔥 Deal: ${(c.dealScore*100).toFixed(1)}%</p>
+        </div>
+      `).join("");
+
+  } catch {
+    document.getElementById("results").innerHTML = "Error loading data";
+  }
+}
+</script>
+
+</body>
+</html>
